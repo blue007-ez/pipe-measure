@@ -13,7 +13,6 @@ button{font-family:inherit;color:inherit;background:none;border:none;cursor:poin
 button:disabled{opacity:.3;cursor:default}
 #app{position:relative;max-width:480px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;background:#000;overflow:hidden}
 
-/* ===== แถบบน ===== */
 #topbar{height:64px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;position:relative;z-index:30;background:#000}
 .tb{width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .tb.on{color:#facc15}
@@ -21,7 +20,6 @@ button:disabled{opacity:.3;cursor:default}
 #cvDot{position:absolute;left:10px;top:6px;width:8px;height:8px;border-radius:50%;background:#f59e0b}
 #cvDot.ok{background:#22c55e}
 
-/* ===== พื้นที่ภาพ ===== */
 #stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0b0b0f;overflow:hidden}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #view{display:none;position:relative;touch-action:none;cursor:crosshair}
@@ -34,27 +32,25 @@ button:disabled{opacity:.3;cursor:default}
 #grid{position:absolute;inset:0;pointer-events:none;display:none}
 #grid i{position:absolute;background:rgba(255,255,255,.35)}
 #hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;background:rgba(0,0,0,.65);padding:7px 14px;border-radius:999px;font-size:13px;text-align:center;z-index:6}
+#busy{position:absolute;inset:0;z-index:7;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;font-size:15px}
 
-/* ===== แถวปุ่มย้อนกลับ ===== */
 #undoRow{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;padding:10px 0 2px}
-.ub{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px;line-height:1}
+.ub{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .ub small{font-size:10px;margin-top:3px}
 #pill{min-width:130px;height:44px;padding:0 14px;border-radius:999px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
 
-/* ===== แถบเลือกชนิดท่อ (แบ่งตามสี) ===== */
-#modes{flex:none;display:flex;gap:24px;overflow-x:auto;padding:12px 24px;scrollbar-width:none}
+#modes{flex:none;display:flex;gap:22px;overflow-x:auto;padding:12px 24px;scrollbar-width:none}
 #modes::-webkit-scrollbar{display:none}
 .mode{white-space:nowrap;font-size:15px;font-weight:600;color:#8b8f97}
-.mode .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid #ffffff55}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle;border:1px solid #ffffff55}
+.dot.none{background:transparent!important;border:1.5px dashed #cbd5e1}
 
-/* ===== แถบล่าง ===== */
 #bottom{flex:none;height:118px;display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
 #thumb{width:58px;height:58px;border-radius:50%;background:#2a2a2a center/cover no-repeat;border:2px solid #555;font-size:22px}
-#shutter{width:80px;height:80px;border-radius:50%;border:5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:30px;transition:transform .1s}
+#shutter{width:80px;height:80px;border-radius:50%;border:5px solid #fff;display:flex;align-items:center;justify-content:center;transition:transform .1s}
 #shutter:active{transform:scale(.92)}
-#btnSwitch{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.13);font-size:24px}
+#btnSwitch{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center}
 
-/* ===== แผงเมนูเลื่อนลงจากด้านบน ===== */
 #scrim{position:absolute;top:64px;left:0;right:0;bottom:0;z-index:20;background:rgba(0,0,0,.4);display:none}
 #scrim.show{display:block}
 #panel{position:absolute;top:64px;left:0;right:0;z-index:25;background:#000;border-radius:0 0 28px 28px;padding:4px 16px 22px;transform:translateY(-130%);transition:transform .25s ease;max-height:calc(100% - 64px);overflow-y:auto}
@@ -66,10 +62,9 @@ button:disabled{opacity:.3;cursor:default}
 #customRef{display:none;width:100%;padding:11px 14px;border-radius:14px;border:none;background:#2a2a2a;color:#fff;font-size:15px;font-family:inherit;margin-top:4px}
 .igrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin-top:16px}
 .ib{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11.5px;text-align:center;color:#e5e7eb;line-height:1.3}
-.ib .c{width:60px;height:60px;border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ib .c{width:60px;height:60px;border-radius:50%;background:#2a2a2a;display:flex;align-items:center;justify-content:center;font-size:22px}
 .ib.on .c{background:#facc15;color:#000}
 
-/* ===== การ์ดผลลัพธ์ ===== */
 #result{position:absolute;left:10px;right:10px;bottom:10px;z-index:8;background:rgba(17,17,20,.93);border-radius:18px;padding:14px 16px;display:none}
 .rtop{display:flex;align-items:center;gap:10px;padding-right:24px}
 .sw{width:24px;height:24px;border-radius:50%;flex:none;border:2px solid #ffffff44}
@@ -81,7 +76,6 @@ button:disabled{opacity:.3;cursor:default}
 .warn{margin-top:8px;font-size:12px;color:#fde68a}
 #rClose{position:absolute;right:12px;top:10px;font-size:18px;color:#9ca3af}
 
-/* ===== หน้าตารางมาตรฐาน ===== */
 #tables{position:absolute;inset:0;z-index:40;background:#0b0b0f;display:none;flex-direction:column}
 #tables.show{display:flex}
 .thead{display:flex;align-items:center;justify-content:space-between;padding:16px}
@@ -89,7 +83,7 @@ button:disabled{opacity:.3;cursor:default}
 .ttabs{display:flex;gap:8px;padding:0 14px 10px}
 .ttab{flex:1;padding:10px 4px;border-radius:14px;background:#1c1c20;font-size:12px;font-weight:600;border:2px solid transparent;line-height:1.3}
 .tbody{flex:1;overflow-y:auto;padding:0 14px 20px}
-table.std{width:100%;border-collapse:collapse;font-size:14px;border-radius:12px;overflow:hidden}
+table.std{width:100%;border-collapse:collapse;font-size:14px}
 table.std th,table.std td{padding:10px;text-align:center;border-bottom:1px solid #ffffff14}
 .tnote{font-size:12px;color:#9ca3af;margin:10px 2px}
 </style>
@@ -97,7 +91,6 @@ table.std th,table.std td{padding:10px;text-align:center;border-bottom:1px solid
 <body>
 <div id="app">
 
-  <!-- แถบบน -->
   <header id="topbar">
     <span id="cvDot" title="สถานะ OpenCV"></span>
     <button class="tb" id="btnTorch" title="ไฟฉาย">
@@ -113,7 +106,6 @@ table.std th,table.std td{padding:10px;text-align:center;border-bottom:1px solid
     <button class="tb" id="btnMenu" title="เมนู"></button>
   </header>
 
-  <!-- แผงเมนูเลื่อนลง -->
   <div id="scrim"></div>
   <div id="panel">
     <div class="plabel">วัตถุอ้างอิงที่วางคู่กับท่อ</div>
@@ -121,8 +113,8 @@ table.std th,table.std td{padding:10px;text-align:center;border-bottom:1px solid
     <input id="customRef" type="number" step="0.01" inputmode="decimal" placeholder="ขนาดวัตถุอ้างอิง (มม.)">
     <div class="igrid">
       <button class="ib" id="pAuto"><span class="c">🔍</span>ตรวจจับวงกลม<br>อัตโนมัติ</button>
-      <button class="ib" id="pUndoRef"><span class="c">↩️</span>ย้อนกลับ<br>วงอ้างอิง</button>
-      <button class="ib" id="pUndoPipe"><span class="c">↪️</span>ย้อนกลับ<br>วงท่อ</button>
+      <button class="ib" id="pUndoRef"><span class="c ic-undo"></span>ย้อนกลับ<br>วงอ้างอิง</button>
+      <button class="ib" id="pUndoPipe"><span class="c ic-redo"></span>ย้อนกลับ<br>วงท่อ</button>
       <button class="ib" id="pClear"><span class="c">🗑️</span>เลือกใหม่<br>ทั้งหมด</button>
       <button class="ib on" id="pFilter"><span class="c">🎨</span>กรองวงกลม<br>ตามสีท่อ</button>
       <button class="ib" id="pGrid"><span class="c">#</span>เส้นตาราง</button>
@@ -132,35 +124,33 @@ table.std th,table.std td{padding:10px;text-align:center;border-bottom:1px solid
     </div>
   </div>
 
-  <!-- ภาพกล้อง / ภาพที่ถ่าย -->
   <main id="stage">
     <video id="video" autoplay playsinline muted></video>
     <canvas id="view"></canvas>
     <div id="grid"><i style="left:33.33%;top:0;bottom:0;width:1px"></i><i style="left:66.66%;top:0;bottom:0;width:1px"></i><i style="top:33.33%;left:0;right:0;height:1px"></i><i style="top:66.66%;left:0;right:0;height:1px"></i></div>
     <div id="focus"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
     <div id="hint"></div>
+    <div id="busy">กำลังตรวจจับวงกลม...</div>
     <div id="result"></div>
   </main>
 
-  <!-- แถวปุ่มย้อนกลับ -->
   <div id="undoRow">
-    <button class="ub" id="undoRef">↩️<small>อ้างอิง</small></button>
+    <button class="ub" id="undoRef"><span class="ic-undo"></span><small>อ้างอิง</small></button>
     <div id="pill"></div>
-    <button class="ub" id="undoPipe">↪️<small>ท่อ</small></button>
+    <button class="ub" id="undoPipe"><span class="ic-redo"></span><small>ท่อ</small></button>
   </div>
 
-  <!-- เลือกชนิดท่อตามสี -->
   <nav id="modes"></nav>
 
-  <!-- แถบล่าง -->
   <footer id="bottom">
     <button id="thumb" title="เลือกรูปจากเครื่อง">🖼️</button>
     <button id="shutter" title="ถ่ายภาพ"></button>
-    <button id="btnSwitch" title="สลับกล้อง">🔄</button>
+    <button id="btnSwitch" title="สลับกล้อง">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 00-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0014.9 3M20 20v-4h-4"/></svg>
+    </button>
   </footer>
   <input type="file" id="fileInput" accept="image/*" style="display:none">
 
-  <!-- หน้าตารางมาตรฐาน -->
   <div id="tables">
     <div class="thead"><b>ตารางขนาดท่อตามมาตรฐาน</b><button id="tClose" style="font-size:22px">✕</button></div>
     <div class="ttabs" id="tTabs"></div>
@@ -169,22 +159,35 @@ table.std th,table.std td{padding:10px;text-align:center;border-bottom:1px solid
 </div>
 
 <script>
+// ================= ไอคอน SVG =================
+const SVG_UNDO='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>';
+const SVG_REDO='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>';
+const SVG_RETAKE='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>';
+const ICON_MENU='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+const ICON_CLOSE='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+document.querySelectorAll('.ic-undo').forEach(e=>e.innerHTML=SVG_UNDO);
+document.querySelectorAll('.ic-redo').forEach(e=>e.innerHTML=SVG_REDO);
+
 // ================= ข้อมูลมาตรฐานท่อ (แบ่งตามสี) =================
 const TYPES = {
-  water: { short:'ท่อน้ำ มอก.17', name:'ท่อน้ำ PVC (สีฟ้า)', std:'มอก. 17-2561',
+  water: { short:'ท่อน้ำ มอก.17', name:'ท่อน้ำ PVC (สีฟ้า)', std:'มอก. 17-2561', colorName:'ฟ้า',
     color:'#3b82f6', text:'#fff', match:'blue',
     rows:[['1/2" (18 มม.)',22],['3/4" (20 มม.)',26],['1" (25 มม.)',34],['1-1/4" (35 มม.)',42],
           ['1-1/2" (40 มม.)',48],['2" (55 มม.)',60],['2-1/2" (65 มม.)',76],['3" (80 มม.)',89],
           ['4" (100 มม.)',114],['5" (125 มม.)',140],['6" (150 มม.)',168],['8" (200 มม.)',219],
           ['10" (250 มม.)',273],['12" (300 มม.)',324]] },
-  tis216: { short:'ท่อไฟฟ้า มอก.216', name:'ท่อร้อยสายไฟ PVC (สีเหลือง)', std:'มอก. 216-2524',
+  tis216: { short:'ท่อไฟฟ้า มอก.216', name:'ท่อร้อยสายไฟ PVC (สีเหลือง)', std:'มอก. 216-2524', colorName:'เหลือง',
     color:'#facc15', text:'#000', match:'yellow',
     rows:[['3/8"',18],['1/2"',22],['3/4"',26],['1"',34],['1-1/4"',42],['1-1/2"',48],
           ['2"',60],['2-1/2"',76],['3"',89],['4"',114]] },
-  iec: { short:'ท่อไฟฟ้า IEC 61386', name:'ท่อร้อยสายไฟ PVC (สีขาว)', std:'IEC 61386',
+  iec: { short:'ท่อไฟฟ้า IEC 61386', name:'ท่อร้อยสายไฟ PVC (สีขาว)', std:'IEC 61386', colorName:'ขาว',
     color:'#f8fafc', text:'#000', match:'white',
-    rows:[['16 มม.',16],['20 มม.',20],['25 มม.',25],['32 มม.',32],['40 มม.',40],['50 มม.',50],['63 มม.',63]] }
+    rows:[['16 มม.',16],['20 มม.',20],['25 มม.',25],['32 มม.',32],['40 มม.',40],['50 มม.',50],['63 มม.',63]] },
+  any: { short:'ไม่ระบุสี', name:'ไม่ระบุสี (ตรวจสีอัตโนมัติ)', std:'ทุกมาตรฐาน', colorName:'-',
+    color:'#9ca3af', text:'#000', match:null, rows:null }
 };
+const STD_KEYS=['water','tis216','iec'];
+const COLOR_TO_KEY={blue:'water',yellow:'tis216',white:'iec'};
 const REFS = [
   {label:'10฿',mm:26},{label:'5฿',mm:24},{label:'2฿',mm:21.75},
   {label:'1฿',mm:20},{label:'บัตร',mm:85.6},{label:'กำหนดเอง',mm:null}
@@ -199,23 +202,20 @@ let stream=null, track=null, facing='environment', torchOn=false;
 let cvReady=false, hasImage=false, imgData=null;
 let circles=[], tempPts=[], refObj=null, pipeObj=null;
 
-const ICON_MENU='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
-const ICON_CLOSE='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-
 function hint(t){ $('hint').innerHTML=t; }
 function nextHint(){
   if(!hasImage) return 'วางเหรียญข้างหน้าตัดท่อ แล้วกดชัตเตอร์';
   if(!refObj) return 'แตะวงกลม <b>อ้างอิง</b> (เหรียญ/บัตร) หรือจิ้ม 2 จุดที่ขอบ';
   if(!pipeObj) return 'แตะวงกลม <b>ท่อ</b> หรือจิ้ม 2 จุดที่ขอบนอกท่อ';
-  return 'วัดเสร็จ — กด ↩️ หรือ ↪️ เพื่อเลือกวงใหม่';
+  return 'วัดเสร็จ — กดลูกศรย้อนกลับเพื่อเลือกวงใหม่';
 }
 
 // ================= สร้าง UI =================
+function dotHTML(k){ return k==='any' ? '<span class="dot none"></span>' : `<span class="dot" style="background:${TYPES[k].color}"></span>`; }
 function renderModes(){
-  $('modes').innerHTML = Object.entries(TYPES).map(([k,T])=>{
-    const sel = k===pipeType;
-    return `<button class="mode" data-k="${k}" style="${sel?`color:${T.color}`:''}">
-      <span class="dot" style="background:${T.color}"></span>${T.short}</button>`;
+  $('modes').innerHTML = Object.keys(TYPES).map(k=>{
+    const T=TYPES[k], sel=k===pipeType;
+    return `<button class="mode" data-k="${k}" style="${sel?`color:${k==='any'?'#fff':T.color}`:''}">${dotHTML(k)}${T.short}</button>`;
   }).join('');
   document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setPipeType(b.dataset.k));
   const s=document.querySelector(`.mode[data-k="${pipeType}"]`);
@@ -230,9 +230,9 @@ function renderSeg(){
   });
 }
 function renderTables(k){
-  $('tTabs').innerHTML = Object.entries(TYPES).map(([key,T])=>
-    `<button class="ttab" data-k="${key}" style="${key===k?`border-color:${T.color};color:${T.color}`:''}">
-      <span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${T.color};margin-right:4px"></span>${T.std}</button>`).join('');
+  if(k==='any') k='water';
+  $('tTabs').innerHTML = STD_KEYS.map(key=>{ const T=TYPES[key];
+    return `<button class="ttab" data-k="${key}" style="${key===k?`border-color:${T.color};color:${T.color}`:''}">${dotHTML(key)}${T.std}</button>`; }).join('');
   document.querySelectorAll('.ttab').forEach(b=>b.onclick=()=>renderTables(b.dataset.k));
   const T=TYPES[k];
   $('tBody').innerHTML = `
@@ -242,7 +242,6 @@ function renderTables(k){
     </table>
     <div class="tnote">${T.name} · ${T.std}<br>ควรตรวจสอบค่ากับเอกสารมาตรฐานฉบับจริงก่อนใช้งานจริง</div>`;
 }
-
 function updateUI(){
   $('undoRef').disabled = !refObj;  $('pUndoRef').disabled = !refObj;
   $('undoPipe').disabled = !pipeObj; $('pUndoPipe').disabled = !pipeObj;
@@ -250,7 +249,7 @@ function updateUI(){
   $('pAuto').disabled = !cvReady;
   $('pRetake').disabled = !hasImage;
   $('pill').innerHTML = `${refObj?'✅':'⚪'} อ้างอิง &nbsp;·&nbsp; ${pipeObj?'✅':'⚪'} ท่อ`;
-  $('shutter').textContent = hasImage ? '⟲' : '';
+  $('shutter').innerHTML = hasImage ? SVG_RETAKE : '';
   $('btnSwitch').disabled = hasImage;
   video.style.display = hasImage ? 'none':'block';
   view.style.display  = hasImage ? 'block':'none';
@@ -321,7 +320,6 @@ function fitView(){
   view.style.height=Math.floor(view.height*s)+'px';
 }
 window.addEventListener('resize',fitView);
-
 function capture(){
   if(!video.videoWidth){ hint('กล้องยังไม่พร้อม — กด 🖼️ เพื่อเลือกรูปแทน'); return false; }
   loadToSnap(video,video.videoWidth,video.videoHeight); return true;
@@ -356,7 +354,7 @@ function classify(r,g,b){
 function colorRatio(c,target){
   const W=imgData.width, H=imgData.height, D=imgData.data;
   let best=0;
-  for(const band of [[0.84,0.90,0.96],[1.04,1.10,1.16]]){   // ผนังด้านในวง / ด้านนอกวง
+  for(const band of [[0.84,0.90,0.96],[1.04,1.10,1.16]]){
     let hit=0,total=0;
     for(let i=0;i<48;i++){
       const a=i/48*Math.PI*2;
@@ -371,34 +369,120 @@ function colorRatio(c,target){
   }
   return best;
 }
+// ตรวจสีท่ออัตโนมัติ (โหมดไม่ระบุสี)
+function detectPipeColor(o){
+  if(!o || o.type!=='circle' || !imgData) return null;
+  let best=null, bestR=0;
+  for(const col of ['blue','yellow','white']){
+    const r=colorRatio(o,col);
+    if(r>bestR){ bestR=r; best=col; }
+  }
+  return bestR>=0.35 ? best : null;
+}
 function tagColors(){
   const t=TYPES[pipeType].match;
-  circles.forEach(c=>c.match = colorRatio(c,t)>=0.4);
+  circles.forEach(c=>c.match = t ? colorRatio(c,t)>=0.4 : false);
 }
 
-// ================= ตรวจจับวงกลมอัตโนมัติ (OpenCV) =================
+// ================= ตรวจจับวงกลมอัตโนมัติ (ปรับปรุงใหม่) =================
+function edgeSupport(E,W,H,x,y,r){
+  let hit=0,tot=0;
+  const n=Math.max(60,Math.min(180,Math.round(r*2)));
+  for(let i=0;i<n;i++){
+    const a=i/n*Math.PI*2;
+    const px=Math.round(x+Math.cos(a)*r), py=Math.round(y+Math.sin(a)*r);
+    if(px<0||py<0||px>=W||py>=H) continue;
+    tot++; if(E[py*W+px]) hit++;
+  }
+  return tot>=n*0.6 ? hit/tot : 0;   // วงที่หลุดขอบภาพเกิน 40% ไม่นับ
+}
+function refine(E,W,H,c){
+  let best={...c,s:edgeSupport(E,W,H,c.x,c.y,c.r)};
+  for(let dx=-3;dx<=3;dx+=1.5) for(let dy=-3;dy<=3;dy+=1.5)
+    for(let k=0.92;k<=1.081;k+=0.01){
+      const x=c.x+dx, y=c.y+dy, r=c.r*k;
+      const s=edgeSupport(E,W,H,x,y,r);
+      if(s>best.s) best={x,y,r,s};
+    }
+  return best;
+}
 function autoDetect(){
   if(!cvReady){ hint('OpenCV ยังโหลดไม่เสร็จ รอสักครู่'); return; }
   if(!hasImage && !capture()) return;
-  const src=cv.imread(snap), gray=new cv.Mat(), blur=new cv.Mat(), out=new cv.Mat();
+  $('busy').style.display='flex';
+  setTimeout(runDetect,30);   // ให้หน้าจอแสดง "กำลังตรวจจับ" ก่อน
+}
+function runDetect(){
+  const mats=[];
+  const M=m=>{ mats.push(m); return m; };
+  let found=[];
   try{
-    cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
-    cv.medianBlur(gray,blur,5);
-    const m=Math.min(blur.cols,blur.rows);
-    cv.HoughCircles(blur,out,cv.HOUGH_GRADIENT,1.2,m/10,120,45,Math.round(m*0.03),Math.round(m*0.49));
-    circles=[];
-    for(let i=0;i<out.cols && i<15;i++)
-      circles.push({x:out.data32F[i*3],y:out.data32F[i*3+1],r:out.data32F[i*3+2],match:false});
-  }catch(err){ hint('ประมวลผลไม่สำเร็จ: '+err); }
-  finally{ src.delete(); gray.delete(); blur.delete(); out.delete(); }
+    const src=M(cv.imread(snap));
+    const sc=Math.min(1,800/Math.max(src.cols,src.rows));
+    const small=M(new cv.Mat());
+    cv.resize(src,small,new cv.Size(Math.round(src.cols*sc),Math.round(src.rows*sc)),0,0,cv.INTER_AREA);
+    const gray=M(new cv.Mat()), blur=M(new cv.Mat()), tmp=M(new cv.Mat());
+    cv.cvtColor(small,gray,cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(gray,blur,new cv.Size(5,5),1.5);
+    const W=blur.cols, H=blur.rows, m=Math.min(W,H);
 
+    // ขอบภาพ (Canny) ใช้ค่า Otsu ช่วยตั้ง threshold อัตโนมัติ
+    let otsu=cv.threshold(blur,tmp,0,255,cv.THRESH_BINARY+cv.THRESH_OTSU);
+    if(!(otsu>0)) otsu=100;
+    const edges=M(new cv.Mat()), edgesD=M(new cv.Mat());
+    cv.Canny(blur,edges,otsu*0.5,otsu);
+    const kernel=M(cv.getStructuringElement(cv.MORPH_ELLIPSE,new cv.Size(5,5)));
+    cv.dilate(edges,edgesD,kernel);
+    const E=edgesD.data;
+
+    const cand=[];
+    // วิธีที่ 1: HoughCircles หลายรอบ (เข้มงวด → ผ่อนลง)
+    const out=M(new cv.Mat());
+    for(const p2 of [50,38,28]){
+      cv.HoughCircles(blur,out,cv.HOUGH_GRADIENT,1.5,m/20,Math.max(60,otsu),p2,Math.round(m*0.02),Math.round(m*0.48));
+      for(let i=0;i<out.cols && i<40;i++)
+        cand.push({x:out.data32F[i*3],y:out.data32F[i*3+1],r:out.data32F[i*3+2]});
+    }
+    // วิธีที่ 2: หาวงรีจากเส้นขอบ (fitEllipse) — ทนต่อการถือกล้องเอียง
+    const contours=M(new cv.MatVector()), hier=M(new cv.Mat());
+    cv.findContours(edges,contours,hier,cv.RETR_LIST,cv.CHAIN_APPROX_NONE);
+    for(let i=0;i<contours.size();i++){
+      const c=contours.get(i);
+      if(c.rows>=40){
+        const e=cv.fitEllipse(c);
+        const a=e.size.width/2, b=e.size.height/2, mn=Math.min(a,b), mx=Math.max(a,b);
+        if(mx>0 && mn/mx>0.82 && mn>=m*0.02 && mx<=m*0.5)
+          cand.push({x:e.center.x,y:e.center.y,r:(a+b)/2});
+      }
+      c.delete();
+    }
+    // กรองวงปลอม: ต้องมีเส้นขอบจริงรอบวงอย่างน้อย 50%
+    let good=cand.map(c=>({...c,s:edgeSupport(E,W,H,c.x,c.y,c.r)}))
+                 .filter(c=>c.s>=0.3).map(c=>refine(E,W,H,c)).filter(c=>c.s>=0.5);
+    good.sort((a,b)=>b.s-a.s);
+    // ตัดวงซ้ำ
+    for(const c of good){
+      const dup=found.some(f=>Math.hypot(f.x-c.x,f.y-c.y)<0.15*Math.max(f.r,c.r) && Math.abs(f.r-c.r)<0.12*Math.max(f.r,c.r));
+      if(!dup) found.push(c);
+      if(found.length>=15) break;
+    }
+    found=found.map(c=>({x:c.x/sc,y:c.y/sc,r:c.r/sc,s:c.s,match:false}));
+  }catch(err){
+    hint('ประมวลผลไม่สำเร็จ: '+err);
+  }finally{
+    mats.forEach(m=>{ try{ m.delete(); }catch(e){} });
+    $('busy').style.display='none';
+  }
+
+  circles=found;
   tagColors();
   const T=TYPES[pipeType], matched=circles.filter(c=>c.match);
-  let msg = circles.length ? `พบ ${circles.length} วง · ตรงสี${T.name.match(/\((.*)\)/)[1]} ${matched.length} วง` : 'ไม่พบวงกลม — จิ้ม 2 จุดที่ขอบแทน';
-  if(filterOn && !pipeObj && matched.length){
-    const c=matched.reduce((a,b)=>b.r>a.r?b:a);
-    pipeObj=circleObj(c);
-    msg+='<br>เลือกท่อให้อัตโนมัติแล้ว (ถ้าผิดกด ↪️)';
+  let msg = !circles.length ? 'ไม่พบวงกลม — จิ้ม 2 จุดที่ขอบแทน'
+          : T.match ? `พบ ${circles.length} วง · ตรงสี${T.colorName} ${matched.length} วง`
+          : `พบ ${circles.length} วง`;
+  if(filterOn && T.match && !pipeObj && matched.length){
+    pipeObj=circleObj(matched.reduce((a,b)=>b.r>a.r?b:a));
+    msg+='<br>เลือกท่อให้อัตโนมัติแล้ว (ถ้าผิดกดลูกศร ท่อ)';
   }
   redraw(); updateUI(); computeIfReady();
   hint(msg+'<br>'+nextHint());
@@ -411,7 +495,7 @@ function circleObj(c){ return {type:'circle',x:c.x,y:c.y,r:c.r,px:2*c.r}; }
 view.addEventListener('pointerdown',e=>{
   e.preventDefault();
   if(!hasImage) return;
-  if(refObj && pipeObj){ hint('เลือกครบแล้ว — กด ↩️ หรือ ↪️ ถ้าต้องการเลือกใหม่'); return; }
+  if(refObj && pipeObj){ hint('เลือกครบแล้ว — กดลูกศรย้อนกลับถ้าต้องการเลือกใหม่'); return; }
   const r=view.getBoundingClientRect();
   const x=(e.clientX-r.left)*view.width/r.width, y=(e.clientY-r.top)*view.height/r.height;
   const target = !refObj ? 'ref' : 'pipe';
@@ -419,9 +503,13 @@ view.addEventListener('pointerdown',e=>{
   if(tempPts.length===0){
     let hits=circles.filter(c=>Math.hypot(x-c.x,y-c.y)<=c.r);
     if(hits.length){
-      const pref = target==='pipe' ? hits.filter(c=>c.match) : hits.filter(c=>!c.match);
-      if(pref.length) hits=pref;
-      setObj(target, circleObj(hits.reduce((a,b)=>b.r>a.r?b:a)));
+      if(TYPES[pipeType].match){
+        const pref = target==='pipe' ? hits.filter(c=>c.match) : hits.filter(c=>!c.match);
+        if(pref.length) hits=pref;
+      }
+      // อ้างอิง = วงเล็กสุดที่แตะโดน, ท่อ = วงใหญ่สุดที่แตะโดน
+      const pick = target==='ref' ? hits.reduce((a,b)=>b.r<a.r?b:a) : hits.reduce((a,b)=>b.r>a.r?b:a);
+      setObj(target, circleObj(pick));
       return;
     }
   }
@@ -438,7 +526,7 @@ function setObj(target,o){
   redraw(); updateUI(); computeIfReady(); hint(nextHint());
 }
 
-// ================= ปุ่มย้อนกลับ ↩️ ↪️ =================
+// ================= ปุ่มย้อนกลับ =================
 function undoRef(){ refObj=null; tempPts=[]; hideResult(); redraw(); updateUI(); hint(nextHint()); }
 function undoPipe(){ pipeObj=null; tempPts=[]; hideResult(); redraw(); updateUI(); hint(nextHint()); }
 $('undoRef').onclick=undoRef;
@@ -459,7 +547,6 @@ $('btnTable').onclick=openTables; $('pTable').onclick=openTables;
 $('tClose').onclick=()=>$('tables').classList.remove('show');
 $('customRef').oninput=computeIfReady;
 
-// ================= เปลี่ยนชนิดท่อ =================
 function setPipeType(k){
   pipeType=k; renderModes();
   if(circles.length && imgData) tagColors();
@@ -469,21 +556,47 @@ function setPipeType(k){
 // ================= คำนวณ + เทียบมาตรฐาน =================
 function getRefMM(){ const r=REFS[refIdx]; return r.mm===null ? parseFloat($('customRef').value) : r.mm; }
 function hideResult(){ $('result').style.display='none'; }
+function closestIn(keys,od){
+  const all=[];
+  keys.forEach(k=>TYPES[k].rows.forEach(r=>all.push({k,label:r[0],od:r[1]})));
+  const best=all.reduce((a,b)=>Math.abs(b.od-od)<Math.abs(a.od-od)?b:a);
+  return {best, same:all.filter(c=>Math.abs(c.od-best.od)<0.05)};
+}
 function computeIfReady(){
   if(!(refObj && pipeObj)){ hideResult(); return; }
   const refMM=getRefMM();
   if(!(refMM>0)){ hint('ระบุขนาดวัตถุอ้างอิงในเมนู ☰'); return; }
-  const T=TYPES[pipeType], mmPerPx=refMM/refObj.px, od=pipeObj.px*mmPerPx;
-  let best=T.rows[0];
-  for(const r of T.rows) if(Math.abs(r[1]-od)<Math.abs(best[1]-od)) best=r;
-  const diff=od-best[1], pct=Math.abs(diff)/best[1]*100, ok=pct<=5;
+  const mmPerPx=refMM/refObj.px, od=pipeObj.px*mmPerPx;
+
+  let keys=[pipeType], colorLine='';
+  if(pipeType==='any'){
+    const col=detectPipeColor(pipeObj);
+    if(col){
+      const k=COLOR_TO_KEY[col];
+      const t=closestIn([k],od);
+      if(Math.abs(t.best.od-od)/t.best.od<=0.08){ keys=[k]; }
+      else keys=STD_KEYS;
+      colorLine=`<tr><td>สีที่ตรวจพบ</td><td>${dotHTML(k)}${TYPES[k].colorName}</td></tr>`;
+    }else{
+      keys=STD_KEYS;
+      colorLine=`<tr><td>สีที่ตรวจพบ</td><td>ไม่ระบุ (เทียบทุกมาตรฐาน)</td></tr>`;
+    }
+  }
+  const {best,same}=closestIn(keys,od);
+  const diff=od-best.od, pct=Math.abs(diff)/best.od*100, ok=pct<=5;
+  const oneType = new Set(same.map(s=>s.k)).size===1;
+  const BT=TYPES[best.k];
+  const sub = oneType ? `${BT.name} · ${BT.std}`
+            : same.map(s=>`${dotHTML(s.k)}${TYPES[s.k].std} ${s.label}`).join('<br>');
+
   $('result').innerHTML=`
     <button id="rClose">✕</button>
-    <div class="rtop"><span class="sw" style="background:${T.color}"></span>
-      <div><div class="rbig">${ok?'✅':'⚠️'} ${best[0]}</div><div class="rstd">${T.name} · ${T.std}</div></div></div>
+    <div class="rtop"><span class="sw" style="background:${oneType?BT.color:'#9ca3af'}"></span>
+      <div><div class="rbig">${ok?'✅':'⚠️'} ${oneType?best.label:'OD '+best.od.toFixed(0)+' มม.'}</div><div class="rstd">${sub}</div></div></div>
     <table class="kv">
+      ${colorLine}
       <tr><td>OD ที่วัดได้</td><td>${od.toFixed(1)} มม.</td></tr>
-      <tr><td>OD มาตรฐาน</td><td>${best[1].toFixed(1)} มม.</td></tr>
+      <tr><td>OD มาตรฐาน</td><td>${best.od.toFixed(1)} มม.</td></tr>
       <tr><td>ส่วนต่าง</td><td>${diff>=0?'+':''}${diff.toFixed(1)} มม. (${pct.toFixed(1)}%)</td></tr>
       <tr><td>สเกลภาพ</td><td>${mmPerPx.toFixed(3)} มม./พิกเซล</td></tr>
     </table>
@@ -499,7 +612,7 @@ function redraw(){
   const lw=Math.max(2,view.width/300), T=TYPES[pipeType];
   ctx.setLineDash([lw*3,lw*2]);
   circles.forEach(c=>{
-    if(filterOn){ ctx.strokeStyle=c.match?T.color:'rgba(156,163,175,.6)'; ctx.lineWidth=c.match?lw*1.4:lw*.8; }
+    if(filterOn && T.match){ ctx.strokeStyle=c.match?T.color:'rgba(156,163,175,.6)'; ctx.lineWidth=c.match?lw*1.4:lw*.8; }
     else { ctx.strokeStyle='rgba(250,204,21,.95)'; ctx.lineWidth=lw; }
     ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.stroke();
   });
