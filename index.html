@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แอปวัดขนาดท่อ PVC ด้วยกล้อง</title>
+    <style>
+        body { font-family: sans-serif; margin: 0; padding: 15px; background: #f4f6f8; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; }
+        h2 { color: #2563eb; }
+        .status { font-weight: bold; color: #d97706; margin-bottom: 10px; }
+        video, canvas { width: 100%; max-width: 400px; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 10px; }
+        button { background: #2563eb; color: white; border: none; padding: 12px 20px; font-size: 16px; font-weight: 600; border-radius: 8px; cursor: pointer; margin: 5px; }
+        button:active { background: #1d4ed8; }
+        .result { background: #f8fafc; padding: 15px; border-radius: 6px; border-left: 4px solid #2563eb; margin-top: 15px; text-align: left; }
+    </style>
+    <!-- โหลด OpenCV.js จาก CDN -->
+    <script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady()"></script>
+</head>
+<body>
+
+<div class="container">
+    <h2>วัดขนาดท่อ PVC ด้วยกล้อง</h2>
+    <div id="status" class="status">กำลังโหลด OpenCV.js...</div>
+
+    <!-- ส่วนแสดงภาพจากกล้องสด -->
+    <div>
+        <video id="videoInput" autoplay playsinline></video>
+    </div>
+    
+    <div>
+        <button id="captureBtn" onclick="captureAndProcess()" disabled>ถ่ายภาพและคำนวณ</button>
+    </div>
+
+    <!-- แคนวาสซ่อนไว้ใช้ประมวลผลภาพ -->
+    <canvas id="canvasOutput" style="display:none;"></canvas>
+
+    <div class="result" id="resultArea" style="display: none;">
+        <strong>ผลลัพธ์การวิเคราะห์:</strong><br>
+        - **เส้นผ่านศูนย์กลางภายนอก (OD):** <span id="resOD">-</span> มม.<br>
+        - **ขนาดท่อ PVC ที่ใกล้เคียงที่สุด:** <span id="resNominal">-</span> (มอก. 17-2561)
+    </div>
+</div>
+
+<script>
+    let isCvReady = false;
+    let video = document.getElementById('videoInput');
+
+    function onOpenCvReady() {
+        isCvReady = true;
+        document.getElementById('status').innerText = 'พร้อมใช้งาน';
+        document.getElementById('status').style.color = '#16a34a';
+        startCamera();
+    }
+
+    // เปิดกล้องมือถือ (ใช้กล้องหลัง 'environment')
+    function startCamera() {
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+            .then(function(stream) {
+                video.srcObject = stream;
+                video.play();
+                document.getElementById('captureBtn').disabled = false;
+            })
+            .catch(function(err) {
+                alert("ไม่สามารถเปิดกล้องได้: " + err);
+            });
+    }
+
+    // ฐานข้อมูลตัวอย่างท่อ PVC (มอก. 17-2561)
+    const pvcData = [
+        { nominal: '18 มม. (3/8 นิ้ว)', od: 18.0 },
+        { nominal: '20 มม. (1/2 นิ้ว)', od: 22.0 },
+        { nominal: '25 มม. (3/4 นิ้ว)', od: 26.0 },
+        { nominal: '35 มม. (1 นิ้ว)', od: 34.0 },
+        { nominal: '40 มม. (1-1/4 นิ้ว)', od: 42.0 },
+        { nominal: '55 มม. (1-1/2 นิ้ว)', od: 48.0 },
+        { nominal: '65 มม. (2 นิ้ว)', od: 60.0 }
+    ];
+
+    function captureAndProcess() {
+        if (!isCvReady) return;
+
+        let canvas = document.getElementById('canvasOutput');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        let ctx = canvas.getContext('2d');
+        
+        // ดึงภาพปัจจุบันจาก Video มาใส่ Canvas
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        // --- เริ่มต้นประมวลผลด้วย OpenCV.js ---
+        let src = cv.imread(canvas);
+        let gray = new cv.Mat();
+        cv.cvtColor(src, gray, cv.COLOR.RGBA2GRAY, 0);
+
+        // ตัวอย่างการคำนวณจำลอง (ในระบบจริงต้องใส่โค้ดตรวจจับวงกลมและสเกลเหรียญที่นี่)
+        let measuredOD = 22.1; // สมมติค่าที่วัดได้จากภาพ
+
+        // เทียบหาขนาดที่ใกล้เคียงที่สุดในตาราง PVC
+        let closest = pvcData[0];
+        let minDiff = Math.abs(measuredOD - closest.od);
+        for (let i = 1; i < pvcData.length; i++) {
+            let diff = Math.abs(measuredOD - pvcData[i].od);
+            if (diff < minDiff) {
+                minDiff = diff;
+                closest = pvcData[i];
+            }
+        }
+
+        // แสดงผลลัพธ์
+        document.getElementById('resOD').innerText = measuredOD;
+        document.getElementById('resNominal').innerText = closest.nominal;
+        document.getElementById('resultArea').style.display = 'block';
+
+        // เคลียร์เมมโมรี่
+        src.delete(); gray.delete();
+    }
+</script>
+
+</body>
+</html>
