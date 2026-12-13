@@ -1,121 +1,300 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>แอปวัดขนาดท่อ PVC ด้วยกล้อง</title>
-    <style>
-        body { font-family: sans-serif; margin: 0; padding: 15px; background: #f4f6f8; color: #333; }
-        .container { max-width: 600px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); text-align: center; }
-        h2 { color: #2563eb; }
-        .status { font-weight: bold; color: #d97706; margin-bottom: 10px; }
-        video, canvas { width: 100%; max-width: 400px; height: auto; border-radius: 8px; border: 1px solid #cbd5e1; margin-bottom: 10px; }
-        button { background: #2563eb; color: white; border: none; padding: 12px 20px; font-size: 16px; font-weight: 600; border-radius: 8px; cursor: pointer; margin: 5px; }
-        button:active { background: #1d4ed8; }
-        .result { background: #f8fafc; padding: 15px; border-radius: 6px; border-left: 4px solid #2563eb; margin-top: 15px; text-align: left; }
-    </style>
-    <!-- โหลด OpenCV.js จาก CDN -->
-    <script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady()"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>วัดขนาดท่อ PVC – มอก. 17-2561</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#f1f5f9;color:#1e293b}
+  .wrap{max-width:640px;margin:auto;background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  h2{margin:4px 0;color:#2563eb;text-align:center;font-size:20px}
+  .sub{text-align:center;color:#64748b;font-size:13px;margin-bottom:8px}
+  #status{text-align:center;font-size:13px;font-weight:600;color:#d97706;margin-bottom:10px}
+  label{font-size:14px;font-weight:600}
+  select,input[type=number]{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px;margin:4px 0 10px}
+  .view{width:100%;background:#000;border-radius:10px;overflow:hidden}
+  video,#view{width:100%;display:block}
+  #view{display:none;touch-action:none;cursor:crosshair}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  button,.filebtn{flex:1 1 45%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:600;background:#2563eb;color:#fff;text-align:center;cursor:pointer}
+  button.sec,.filebtn{background:#e2e8f0;color:#1e293b}
+  button:disabled{opacity:.4}
+  #fileInput{display:none}
+  #step{margin-top:10px;padding:10px;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:14px}
+  .result{margin-top:12px;padding:14px;border-radius:10px;background:#f8fafc;border-left:5px solid #2563eb}
+  .big{font-size:18px;font-weight:700;margin-bottom:8px}
+  .kv{width:100%;border-collapse:collapse;font-size:14px}
+  .kv td{padding:5px 0;border-bottom:1px solid #e2e8f0}
+  .kv td:last-child{text-align:right;font-weight:600}
+  .warn{margin-top:8px;padding:8px;background:#fef3c7;color:#92400e;border-radius:6px;font-size:13px}
+  details{margin-top:12px;font-size:14px}
+  .std{width:100%;border-collapse:collapse;margin-top:6px}
+  .std th,.std td{border:1px solid #e2e8f0;padding:6px;text-align:center}
+  .std th{background:#eff6ff}
+</style>
 </head>
 <body>
+<div class="wrap">
+  <h2>วัดขนาดท่อ PVC อัตโนมัติ</h2>
+  <div class="sub">เทียบมาตรฐาน มอก. 17-2561 (ท่อพีวีซีแข็งสำหรับใช้เป็นท่อน้ำดื่ม)</div>
+  <div id="status">กำลังโหลด OpenCV.js...</div>
 
-<div class="container">
-    <h2>วัดขนาดท่อ PVC ด้วยกล้อง</h2>
-    <div id="status" class="status">กำลังโหลด OpenCV.js...</div>
+  <label for="refSelect">วัตถุอ้างอิงที่วางคู่กับท่อ</label>
+  <select id="refSelect">
+    <option value="26">เหรียญ 10 บาท (Ø 26.00 มม.)</option>
+    <option value="24">เหรียญ 5 บาท (Ø 24.00 มม.)</option>
+    <option value="21.75">เหรียญ 2 บาท (Ø 21.75 มม.)</option>
+    <option value="20">เหรียญ 1 บาท (Ø 20.00 มม.)</option>
+    <option value="85.6">บัตร ATM / บัตรประชาชน (ด้านยาว 85.60 มม.)</option>
+    <option value="custom">กำหนดเอง</option>
+  </select>
+  <input id="customRef" type="number" step="0.01" placeholder="ขนาดวัตถุอ้างอิง (มม.)" style="display:none">
 
-    <!-- ส่วนแสดงภาพจากกล้องสด -->
-    <div>
-        <video id="videoInput" autoplay playsinline></video>
-    </div>
-    
-    <div>
-        <button id="captureBtn" onclick="captureAndProcess()" disabled>ถ่ายภาพและคำนวณ</button>
-    </div>
+  <div class="view">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="view"></canvas>
+  </div>
 
-    <!-- แคนวาสซ่อนไว้ใช้ประมวลผลภาพ -->
-    <canvas id="canvasOutput" style="display:none;"></canvas>
+  <div class="btns">
+    <button id="btnCapture">📸 ถ่ายภาพ</button>
+    <label class="filebtn" for="fileInput">🖼️ เลือกรูปจากเครื่อง</label>
+    <input type="file" id="fileInput" accept="image/*">
+    <button id="btnAuto" disabled>🔍 ตรวจจับวงกลมอัตโนมัติ</button>
+    <button id="btnReset" class="sec" disabled>↩️ เลือกใหม่</button>
+    <button id="btnRetake" class="sec" disabled>🔄 กลับไปหน้ากล้อง</button>
+  </div>
 
-    <div class="result" id="resultArea" style="display: none;">
-        <strong>ผลลัพธ์การวิเคราะห์:</strong><br>
-        - **เส้นผ่านศูนย์กลางภายนอก (OD):** <span id="resOD">-</span> มม.<br>
-        - **ขนาดท่อ PVC ที่ใกล้เคียงที่สุด:** <span id="resNominal">-</span> (มอก. 17-2561)
-    </div>
+  <div id="step">วางเหรียญไว้ข้างท่อ ถือกล้องตั้งฉากกับวัตถุ แล้วกด "ถ่ายภาพ"</div>
+  <div class="result" id="result" style="display:none"></div>
+
+  <details>
+    <summary><b>ตารางขนาดท่อ PVC ตาม มอก. 17-2561 ที่ใช้ในแอป</b></summary>
+    <table class="std">
+      <thead><tr><th>ขนาด (นิ้ว)</th><th>ขนาดระบุ (มม.)</th><th>OD (มม.)</th></tr></thead>
+      <tbody id="stdTable"></tbody>
+    </table>
+  </details>
 </div>
 
 <script>
-    let isCvReady = false;
-    let video = document.getElementById('videoInput');
+// ===== ฐานข้อมูลท่อ PVC มอก. 17-2561 (เส้นผ่านศูนย์กลางภายนอก) =====
+const PVC = [
+  {size:'1/2"',   dn:18,  od:22.0},
+  {size:'3/4"',   dn:20,  od:26.0},
+  {size:'1"',     dn:25,  od:34.0},
+  {size:'1-1/4"', dn:35,  od:42.0},
+  {size:'1-1/2"', dn:40,  od:48.0},
+  {size:'2"',     dn:55,  od:60.0},
+  {size:'2-1/2"', dn:65,  od:76.0},
+  {size:'3"',     dn:80,  od:89.0},
+  {size:'4"',     dn:100, od:114.0},
+  {size:'5"',     dn:125, od:140.0},
+  {size:'6"',     dn:150, od:168.0},
+  {size:'8"',     dn:200, od:219.0},
+  {size:'10"',    dn:250, od:273.0},
+  {size:'12"',    dn:300, od:324.0}
+];
 
-    function onOpenCvReady() {
-        isCvReady = true;
-        document.getElementById('status').innerText = 'พร้อมใช้งาน';
-        document.getElementById('status').style.color = '#16a34a';
-        startCamera();
+const $ = id => document.getElementById(id);
+const video=$('video'), view=$('view'), ctx=view.getContext('2d');
+const snap=document.createElement('canvas'), sctx=snap.getContext('2d');
+const btnCapture=$('btnCapture'), btnAuto=$('btnAuto'), btnReset=$('btnReset'), btnRetake=$('btnRetake');
+const refSelect=$('refSelect'), customRef=$('customRef'), result=$('result');
+
+let cvReady=false, hasImage=false;
+let circles=[], tempPts=[], refObj=null, pipeObj=null, stage='idle';
+
+$('stdTable').innerHTML = PVC.map(p=>`<tr><td>${p.size}</td><td>${p.dn}</td><td>${p.od.toFixed(1)}</td></tr>`).join('');
+
+function setStatus(t,c){ $('status').innerText=t; $('status').style.color=c; }
+function setStep(html){ $('step').innerHTML=html; }
+
+// ===== กล้อง =====
+async function startCamera(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}}, audio:false
+    });
+    video.srcObject=stream; await video.play();
+  }catch(e){
+    setStep('เปิดกล้องไม่ได้ ('+e.name+') — ใช้ปุ่ม "เลือกรูปจากเครื่อง" แทนได้');
+  }
+}
+startCamera();
+
+// ===== OpenCV โหลดเสร็จ =====
+function onOpenCvReady(){
+  if (typeof cv==='undefined') return;
+  if (cv instanceof Promise) cv.then(m=>{ window.cv=m; cvLoaded(); });
+  else if (cv.Mat) cvLoaded();
+  else cv.onRuntimeInitialized = cvLoaded;
+}
+function cvLoaded(){
+  cvReady=true;
+  setStatus('พร้อมใช้งาน (OpenCV โหลดแล้ว)','#16a34a');
+  if (hasImage) btnAuto.disabled=false;
+}
+function onOpenCvError(){ setStatus('โหลด OpenCV ไม่สำเร็จ — ยังวัดแบบจิ้มจุดเองได้','#dc2626'); }
+
+// ===== ถ่ายภาพ / โหลดรูป =====
+function loadToSnap(source,w,h){
+  const scale=Math.min(1,1200/Math.max(w,h));
+  snap.width=Math.round(w*scale); snap.height=Math.round(h*scale);
+  sctx.drawImage(source,0,0,snap.width,snap.height);
+  view.width=snap.width; view.height=snap.height;
+  video.style.display='none'; view.style.display='block';
+  hasImage=true; circles=[];
+  btnAuto.disabled=!cvReady; btnReset.disabled=false; btnRetake.disabled=false;
+  resetMeasure(); redraw();
+}
+btnCapture.onclick=()=>{
+  if(!video.videoWidth){ alert('กล้องยังไม่พร้อม'); return; }
+  loadToSnap(video,video.videoWidth,video.videoHeight);
+};
+$('fileInput').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ loadToSnap(img,img.naturalWidth,img.naturalHeight); URL.revokeObjectURL(img.src); };
+  img.src=URL.createObjectURL(f);
+  e.target.value='';
+};
+btnRetake.onclick=()=>{
+  hasImage=false; stage='idle'; circles=[];
+  view.style.display='none'; video.style.display='block';
+  result.style.display='none';
+  btnAuto.disabled=true; btnReset.disabled=true; btnRetake.disabled=true;
+  setStep('วางเหรียญไว้ข้างท่อ ถือกล้องตั้งฉากกับวัตถุ แล้วกด "ถ่ายภาพ"');
+};
+btnReset.onclick=()=>{ resetMeasure(); redraw(); };
+
+function resetMeasure(){
+  refObj=null; pipeObj=null; tempPts=[]; stage='ref';
+  result.style.display='none';
+  setStep('<b>ขั้นที่ 1:</b> แตะวงกลมของ <b>วัตถุอ้างอิง</b> (เหรียญ/บัตร) หรือจิ้ม 2 จุดที่ขอบทั้งสองข้างของมัน');
+}
+
+// ===== ตรวจจับวงกลมด้วย OpenCV (HoughCircles) =====
+btnAuto.onclick=()=>{
+  if(!cvReady||!hasImage) return;
+  let src=cv.imread(snap), gray=new cv.Mat(), blur=new cv.Mat(), out=new cv.Mat();
+  try{
+    cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
+    cv.medianBlur(gray,blur,5);
+    const m=Math.min(blur.cols,blur.rows);
+    cv.HoughCircles(blur,out,cv.HOUGH_GRADIENT,1.2,m/10,120,45,Math.round(m*0.03),Math.round(m*0.49));
+    circles=[];
+    for(let i=0;i<out.cols && i<12;i++){
+      circles.push({x:out.data32F[i*3], y:out.data32F[i*3+1], r:out.data32F[i*3+2]});
     }
+  }catch(err){
+    alert('ประมวลผลไม่สำเร็จ: '+err);
+  }finally{
+    src.delete(); gray.delete(); blur.delete(); out.delete();
+  }
+  resetMeasure(); redraw();
+  setStep(circles.length
+    ? `พบวงกลม ${circles.length} วง (เส้นประสีเหลือง)<br><b>ขั้นที่ 1:</b> แตะวงกลมของ <b>วัตถุอ้างอิง</b>`
+    : 'ไม่พบวงกลม — จิ้ม 2 จุดที่ขอบ <b>วัตถุอ้างอิง</b> ด้วยตัวเองแทน');
+};
 
-    // เปิดกล้องมือถือ (ใช้กล้องหลัง 'environment')
-    function startCamera() {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
-            .then(function(stream) {
-                video.srcObject = stream;
-                video.play();
-                document.getElementById('captureBtn').disabled = false;
-            })
-            .catch(function(err) {
-                alert("ไม่สามารถเปิดกล้องได้: " + err);
-            });
-    }
+// ===== แตะเลือกบนภาพ =====
+view.addEventListener('pointerdown',e=>{
+  if(!hasImage||stage==='done') return;
+  const r=view.getBoundingClientRect();
+  const x=(e.clientX-r.left)*view.width/r.width;
+  const y=(e.clientY-r.top)*view.height/r.height;
 
-    // ฐานข้อมูลตัวอย่างท่อ PVC (มอก. 17-2561)
-    const pvcData = [
-        { nominal: '18 มม. (3/8 นิ้ว)', od: 18.0 },
-        { nominal: '20 มม. (1/2 นิ้ว)', od: 22.0 },
-        { nominal: '25 มม. (3/4 นิ้ว)', od: 26.0 },
-        { nominal: '35 มม. (1 นิ้ว)', od: 34.0 },
-        { nominal: '40 มม. (1-1/4 นิ้ว)', od: 42.0 },
-        { nominal: '55 มม. (1-1/2 นิ้ว)', od: 48.0 },
-        { nominal: '65 มม. (2 นิ้ว)', od: 60.0 }
-    ];
+  const hits=circles.filter(c=>Math.hypot(x-c.x,y-c.y)<=c.r);
+  if(hits.length && tempPts.length===0){
+    const c=hits.reduce((a,b)=>b.r>a.r?b:a);   // เลือกวงที่ใหญ่สุด = ขอบนอก
+    assign({type:'circle',x:c.x,y:c.y,r:c.r,px:2*c.r});
+    return;
+  }
+  tempPts.push({x,y});
+  if(tempPts.length===2){
+    const [a,b]=tempPts; tempPts=[];
+    assign({type:'line',a,b,px:Math.hypot(a.x-b.x,a.y-b.y)});
+  } else redraw();
+});
 
-    function captureAndProcess() {
-        if (!isCvReady) return;
+function assign(obj){
+  if(obj.px<5){ redraw(); return; }
+  if(stage==='ref'){
+    refObj=obj; stage='pipe';
+    setStep('<b>ขั้นที่ 2:</b> แตะวงกลมของ <b>ท่อ</b> หรือจิ้ม 2 จุดที่ <b>ขอบนอก</b> ทั้งสองข้างของท่อ');
+  } else if(stage==='pipe'){
+    pipeObj=obj; stage='done'; compute();
+  }
+  redraw();
+}
 
-        let canvas = document.getElementById('canvasOutput');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        let ctx = canvas.getContext('2d');
-        
-        // ดึงภาพปัจจุบันจาก Video มาใส่ Canvas
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+// ===== คำนวณและเทียบ มอก. =====
+function getRefMM(){ return refSelect.value==='custom' ? parseFloat(customRef.value) : parseFloat(refSelect.value); }
+refSelect.onchange=()=>{
+  customRef.style.display = refSelect.value==='custom' ? 'block':'none';
+  if(stage==='done') compute();
+};
+customRef.oninput=()=>{ if(stage==='done') compute(); };
 
-        // --- เริ่มต้นประมวลผลด้วย OpenCV.js ---
-        let src = cv.imread(canvas);
-        let gray = new cv.Mat();
-        cv.cvtColor(src, gray, cv.COLOR.RGBA2GRAY, 0);
+function compute(){
+  const refMM=getRefMM();
+  if(!(refMM>0)){ alert('กรุณาระบุขนาดวัตถุอ้างอิง (มม.)'); return; }
+  const mmPerPx=refMM/refObj.px;
+  const od=pipeObj.px*mmPerPx;
+  let best=PVC[0];
+  for(const p of PVC) if(Math.abs(p.od-od)<Math.abs(best.od-od)) best=p;
+  const diff=od-best.od, pct=Math.abs(diff)/best.od*100, ok=pct<=5;
 
-        // ตัวอย่างการคำนวณจำลอง (ในระบบจริงต้องใส่โค้ดตรวจจับวงกลมและสเกลเหรียญที่นี่)
-        let measuredOD = 22.1; // สมมติค่าที่วัดได้จากภาพ
+  result.innerHTML=`
+    <div class="big">${ok?'✅':'⚠️'} ท่อ PVC ${best.size} (ขนาดระบุ ${best.dn} มม.)</div>
+    <table class="kv">
+      <tr><td>OD ที่วัดได้</td><td>${od.toFixed(1)} มม.</td></tr>
+      <tr><td>OD มาตรฐาน มอก. 17-2561</td><td>${best.od.toFixed(1)} มม.</td></tr>
+      <tr><td>ส่วนต่าง</td><td>${diff>=0?'+':''}${diff.toFixed(1)} มม. (${pct.toFixed(1)}%)</td></tr>
+      <tr><td>สเกลภาพ</td><td>${mmPerPx.toFixed(3)} มม./พิกเซล</td></tr>
+    </table>
+    ${ok?'':'<div class="warn">ค่าต่างจากมาตรฐานเกิน 5% อาจถ่ายเอียง วัตถุอ้างอิงอยู่คนละระนาบกับท่อ หรือไม่ใช่ท่อตาม มอก. 17 — ลองถ่ายใหม่</div>'}`;
+  result.style.display='block';
+  setStep('วัดเสร็จแล้ว — กด "เลือกใหม่" เพื่อวัดซ้ำ หรือ "กลับไปหน้ากล้อง" เพื่อถ่ายใหม่');
+}
 
-        // เทียบหาขนาดที่ใกล้เคียงที่สุดในตาราง PVC
-        let closest = pvcData[0];
-        let minDiff = Math.abs(measuredOD - closest.od);
-        for (let i = 1; i < pvcData.length; i++) {
-            let diff = Math.abs(measuredOD - pvcData[i].od);
-            if (diff < minDiff) {
-                minDiff = diff;
-                closest = pvcData[i];
-            }
-        }
-
-        // แสดงผลลัพธ์
-        document.getElementById('resOD').innerText = measuredOD;
-        document.getElementById('resNominal').innerText = closest.nominal;
-        document.getElementById('resultArea').style.display = 'block';
-
-        // เคลียร์เมมโมรี่
-        src.delete(); gray.delete();
-    }
+// ===== วาดภาพ + เครื่องหมาย =====
+function redraw(){
+  if(!hasImage) return;
+  ctx.drawImage(snap,0,0);
+  const lw=Math.max(2,view.width/300);
+  ctx.lineWidth=lw;
+  ctx.setLineDash([lw*3,lw*2]);
+  ctx.strokeStyle='rgba(250,204,21,.95)';
+  circles.forEach(c=>{ ctx.beginPath(); ctx.arc(c.x,c.y,c.r,0,Math.PI*2); ctx.stroke(); });
+  ctx.setLineDash([]);
+  drawObj(refObj,'#22c55e','อ้างอิง',lw);
+  drawObj(pipeObj,'#ef4444','ท่อ',lw);
+  tempPts.forEach(p=>dot(p,'#3b82f6',lw));
+}
+function dot(p,color,lw){ ctx.fillStyle=color; ctx.beginPath(); ctx.arc(p.x,p.y,lw*3,0,Math.PI*2); ctx.fill(); }
+function drawObj(o,color,label,lw){
+  if(!o) return;
+  ctx.strokeStyle=color; ctx.lineWidth=lw*1.5;
+  let lx,ly;
+  if(o.type==='circle'){
+    ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(o.x-o.r,o.y); ctx.lineTo(o.x+o.r,o.y); ctx.stroke();
+    lx=o.x-o.r; ly=o.y-o.r-10;
+  }else{
+    ctx.beginPath(); ctx.moveTo(o.a.x,o.a.y); ctx.lineTo(o.b.x,o.b.y); ctx.stroke();
+    dot(o.a,color,lw); dot(o.b,color,lw);
+    lx=Math.min(o.a.x,o.b.x); ly=Math.min(o.a.y,o.b.y)-10;
+  }
+  ctx.fillStyle=color;
+  ctx.font=`bold ${Math.round(view.width/28)}px sans-serif`;
+  ctx.fillText(label,Math.max(4,lx),Math.max(30,ly));
+  ctx.lineWidth=lw;
+}
 </script>
 
+<!-- โหลด OpenCV.js ไว้ท้ายสุด เพื่อให้ฟังก์ชัน onOpenCvReady พร้อมก่อน -->
+<script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady()" onerror="onOpenCvError()"></script>
 </body>
 </html>
